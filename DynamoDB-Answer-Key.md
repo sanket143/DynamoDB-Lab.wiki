@@ -44,7 +44,7 @@ Answer.downvotes
 
 <div style="page-break-after: always;"></div>
 
-### **Q1. Provide key-value DB desing**
+### **Q1. Provide key-value DB design**
 
 ```
 Users {
