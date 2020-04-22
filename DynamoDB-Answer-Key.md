@@ -29,15 +29,21 @@ Answer.uid
 - User subscribing to one or more topics
 
 ```
-Subscriptions.uid
-Subscriptions.topic
+User.subscriptions
 ```
 
 - User voting :+1: or :-1: for an answer
 
 ```
-Answer.upvote
+Answer.upvotes
 Answer.downvotes
+```
+
+- List Users who are subscribed to a give topic
+
+```
+Subscriptions.uid
+Subscriptions.topic
 ```
 
 <div style="page-break-after: always;"></div>
@@ -54,24 +60,26 @@ Users {
 Questions {
   uid: HASH,
   question_text: RANGE,
+
   timestamp,
 }
 
 Answers {
   question_text: HASH,
   answer_seq_no: RANGE,
-  upvotes,
+
   answer_text,
-  uid,
   downvotes,
+  upvotes,
+  uid,
 
   upvotes-index: LocalSecondaryIndex {
     question_text: HASH,
-    upvotes: RANGE
+    upvotes: RANGE,
   },
 
   uid-index: GlobalSecondaryIndex {
-    uid: HASH
+    uid: HASH,
   },
 }
 
@@ -88,7 +96,7 @@ Subscriptions {
 ```python
 table = dynamodb.Table("Users")
 item = {
-  "uid": "one",
+  "uid": uid,
   "password": password,
   "email": email
 }
