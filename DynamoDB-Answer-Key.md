@@ -55,25 +55,31 @@ Users {
 
 Questions {
   uid: HASH,
-  question_text: SORT,
+  question_text: RANGE,
   timestamp,
 }
 
 Answers {
   question_text: HASH,
-  upvotes: SORT,
+  answer_seq_no: RANGE,
+  upvotes,
   answer_text,
   uid,
   downvotes,
 
+  upvotes-index: LocalSecondaryIndex {
+    question_text: HASH,
+    upvotes: RANGE
+  },
+
   uid-index: GlobalSecondaryIndex {
-    uid: HASH,
+    uid: HASH
   },
 }
 
 Subscriptions {
   topic: HASH,
-  uid: SORT,
+  uid: RANGE,
 }
 ```
 
@@ -84,10 +90,9 @@ Subscriptions {
 ```python
 table = dynamodb.Table("Users")
 item = {
-  "uid": 1,
+  "uid": "one",
   "password": password,
-  "email": email,
-  "subscribed_topic": []
+  "email": email
 }
 table.put_item(Item=item)
 ```
@@ -115,7 +120,9 @@ item = {
   "answer_seq_no": answer_seq_no,
   "answer_text": answer_text,
   "timestamp": timestamp,
-  "uid": uid
+  "uid": uid,
+  "upvotes": 0,
+  "downvotes": 0
 }
 table.put_item(Item=item)
 ```
@@ -123,14 +130,12 @@ table.put_item(Item=item)
 4. **User subscribing to one or more topics**
 
 ```python
-table = dynamodb.Table("Users")
-table.update_item(
-  Key={ "uid": uid },
-  UpdateExpression="SET subscribed_topics = list_append(subscribed_topics, :new_topics)",
-  ExpressionAttributeValues={
-    ":new_topics": list_of_topics
-  }
-)
+table = dynamodb.Table("Subscriptions")
+item = {
+  "uid": uid,
+  "topic": topic
+}
+table.put_item(Item=item)
 ```
 
 <div style="page-break-after: always;"></div>
@@ -138,7 +143,7 @@ table.update_item(
 5. **User voting :+1: or :-1: for an answer**
 
 ```python
-table = dynamodb.Table("Users")
+table = dynamodb.Table("Answers")
 table.update_item(
   Key={
     "question_text": question_text,
@@ -156,20 +161,29 @@ table.update_item(
 
 ```python
 table = dynamodb.Table("Questions")
-table.query(
-  KeyConditionExpression=Key("uid").eq(uid)
+resp = table.query(
+  KeyConditionExpression="uid = :uid",
+  ExpressionAttributeValues={
+    ":uid": uid
+  }
 )
 ```
 
-7. **List all answers for a given "question\_text"**
+7. **List all answers for a given "question_text"**
 
 ```python
 table = dynamodb.Table("Answers")
 table.query(
-  KeyConditionExpression=Key("question_text").eq(question_text),
-  ScanIndexForwared=False
+  IndexName="upvotes-index",
+  KeyConditionExpression="question_text = :question_text",
+  ScanIndexForward=False,
+  ExpressionAttributeValues={
+    ":question_text": question_text
+  }
 )
 ```
+
+<div style="page-break-after: always;"></div>
 
 8. **List all answers for a given uid**
 
@@ -177,11 +191,12 @@ table.query(
 table = dynamodb.Table("Answers")
 table.query(
   IndexName="uid-index",
-  KeyConditionExpression=Key("uid").eq(uid)
+  KeyConditionExpression="uid = :uid",
+  ExpressionAttributeValues={
+    ":uid": "four"
+  }
 )
 ```
-
-<div style="page-break-after: always;"></div>
 
 9. **List all answers for a given uid having ThumpsUp >= 10**
 
@@ -189,8 +204,12 @@ table.query(
 table = dynamodb.Table("Answers")
 table.query(
   IndexName="uid-index",
-  KeyConditionExpression=Key("uid").eq(uid),
-  FilterExpression="upvotes >= 10"
+  KeyConditionExpression="uid = :uid",
+  FilterExpression="upvotes >= :limit",
+  ExpressionAttributeValues={
+    ":uid": "four",
+    ":limit": 10
+  }
 )
 ```
 
@@ -199,6 +218,9 @@ table.query(
 ```python
 table = dynamodb.Table("Subscriptions")
 table.query(
-  KeyConditionExpression=Key("topic").eq(topic),
+  KeyConditionExpression="topic = :topic",
+  ExpressionAttributeValues={
+    ":topic": "typescript"
+  }
 )
 ```
