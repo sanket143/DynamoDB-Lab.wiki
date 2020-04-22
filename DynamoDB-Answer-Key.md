@@ -1,3 +1,5 @@
+# Insem 1: DynamoDB Answers
+
 ### **Listing Requirements**
 
 - Registers on the site
@@ -67,8 +69,9 @@ Questions {
 Answers {
   question_text: HASH,
   answer_seq_no: RANGE,
-
+  
   answer_text,
+  timestamp,
   downvotes,
   upvotes,
   uid,
