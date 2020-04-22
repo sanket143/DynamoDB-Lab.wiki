@@ -1,5 +1,3 @@
-# Insem 1: DynamoDB Answers
-
 ### **Listing Requirements**
 
 - Registers on the site
@@ -83,7 +81,7 @@ Subscriptions {
 }
 ```
 
-### **Provide code for performing each of the above database operations.**
+### **Q2. Provide code for performing each of the above database operations.**
 
 1. **Registers on the site**
 
